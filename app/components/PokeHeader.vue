@@ -15,7 +15,7 @@ export default defineComponent({
 
 <style>
 header {
-  font-size: 50px;
+  font-size: clamp(1.5rem, 7vw, 3rem);
   width: 100%;
   padding: 20px;
   background-color: #FFCB05;

@@ -1,6 +1,6 @@
 <template> 
 <div class="details">
-    <img width="430px" :src="pokemon.sprites.other.home.front_default">
+    <img v-if="pokemon" class="picture" @click="shouldDance = !shouldDance" :src="shouldDance ? pokemon.sprites.other.showdown.front_default : pokemon.sprites.other.home.front_default"> 
     <div class="buffer">
         <div class="info">Name: {{ capitalize(pokemon.name) }}</div>
         <div class="info">Height: {{ pokemon.height }}</div>
@@ -13,19 +13,17 @@
 </NuxtLink>
 </template>
 
-<script>
-import { defineComponent } from 'vue'
-export default defineComponent({
-  name: 'poke-details',
-  props: {
-    pokemon: Object, 
-  },
-})
-// TODO: Make compatible with mobile and share css
+<script setup lang="ts">
+import { ref } from 'vue'
+const props = defineProps<{
+  pokemon: Pokemon
+}>();
+const shouldDance = ref(false)
 </script>
+
 <style>
 .details {
-    font-size: 50px;
+    font-size: clamp(1.5rem, 7vw, 3rem);
     border-radius: 15px;
     margin-bottom: 20px;
     background-color: #FFCB05;
@@ -34,12 +32,18 @@ export default defineComponent({
 }
 .buffer {
     margin: 10px;
+    margin-top: 0px;
+}
+.picture {
+    max-width: 100%;
+    width: 430px;
+    border-bottom: solid 5px #3466AF;
 }
 .align {
     display: inline-block;
 }
 .info {
-    font-size: 20px;
+    font-size: 1rem;
     margin-bottom: 5px;
 }
 .text {
@@ -52,7 +56,7 @@ export default defineComponent({
     color: white;
     border-radius: 15px;
     padding: 10px;
-    font-size: 20px;
+    font-size: 1rem;
     margin-bottom: 20px;
     text-align: center;
 }

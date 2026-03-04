@@ -13,11 +13,3 @@
     $fetch<Pokemon>(`https://pokeapi.co/api/v2/pokemon/${id}/`)
   )
 </script>
-
-<style>
-/* not sure if I actually need this */
-.center {
-    width: 450px;
-    margin: auto;
-}
-</style>
