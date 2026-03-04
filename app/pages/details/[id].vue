@@ -1,7 +1,7 @@
 <template>
   <poke-header :name="capitalize(data?.name)"></poke-header>
   <div class="center">
-    <poke-details :pokemon="data"></poke-details>
+    <poke-details v-if="data" :pokemon="data"></poke-details>
   </div>
 </template>
 

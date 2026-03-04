@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-const searchString = ref('');
-const { data: allPokemon, pending, error } = await useAsyncData('dashboard-data', async () => {
-  const allIds = [...Array(60).keys()];
-  return await Promise.all(allIds.map(i => $fetch<Pokemon>(`https://pokeapi.co/api/v2/pokemon/${i+1}/`))); 
-});
-const filteredPokemon = computed(() => {
-    return allPokemon.value?.filter(p => p.name.toLowerCase().includes(searchString.value.toLowerCase()));
-})
+    import { ref, computed } from 'vue';
+    const searchString = ref('');
+    let pokemonIds = ref<number[]>([...Array(60).keys()]);
+    let allPokemon = ref<Pokemon[]>();
+    async function fetchPokemon() {
+        // 1025 total pokemon
+        return await Promise.all(pokemonIds.value.map(i => $fetch<Pokemon>(`https://pokeapi.co/api/v2/pokemon/${(i%1024)+1}/`)));
+    }
+
+    // Initialize
+    const { data, pending, error } = await useAsyncData('dashboard-data', async () => {
+        return fetchPokemon(); 
+    });
+    allPokemon.value = data.value;
+    const filteredPokemon = computed(() => {
+        return allPokemon.value?.filter(p => p.name.toLowerCase().includes(searchString.value.toLowerCase()));
+    });
+
+    // Get next page of Pokemon
+    async function nextPage() {
+        pokemonIds.value = pokemonIds.value.map(id => id + 60);
+        allPokemon.value = await fetchPokemon();
+    }
 </script>
 
 <template>
@@ -20,5 +34,13 @@ const filteredPokemon = computed(() => {
         <search-item v-for="p in filteredPokemon" :id=p.id :name="p.name" :sprites="p.sprites">
         </search-item>
     </div>
+    <div class="item" @click="nextPage"><div class="center-text">More</div></div>
   </div>
 </template>
+
+<style>
+.center-text {
+    text-align: center;
+    margin: auto;
+}
+</style>
